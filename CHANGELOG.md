@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.19 — 2026-12-31
+
+### New
+
+- **Offline dictation with TinyASR** — Choose TinyASR in Settings or the menu bar for live transcription and a final accuracy pass. The app includes French, English, German, Italian, Portuguese and Spanish. TinyASR starts in French and remembers your choice separately from cloud dictation.
+- **No API key or Apple Speech permission needed for TinyASR** — Audio stays on your Mac. Apple Speech remains the default engine.
+
 ## 0.0.18 — 2026-11-18
 
 ### Fixes

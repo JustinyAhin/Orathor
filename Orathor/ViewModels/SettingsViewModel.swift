@@ -105,6 +105,16 @@ final class SettingsViewModel {
         }
     }
 
+    var tinyASRLanguage: TinyASRLanguage {
+        didSet {
+            AppPreferences.shared.set(tinyASRLanguage.rawValue, forKey: "tinyASRLanguage")
+        }
+    }
+
+    var engineLanguage: String {
+        selectedEngine == .tinyASR ? tinyASRLanguage.rawValue : transcriptionLanguage
+    }
+
     var transcriptionLanguage: String {
         didSet {
             AppPreferences.shared.set(transcriptionLanguage, forKey: "transcriptionLanguage")
@@ -155,6 +165,9 @@ final class SettingsViewModel {
         let storedAppearance = AppPreferences.shared.string(forKey: "appearanceMode") ?? AppearanceMode.dark.rawValue
         appearanceMode = AppearanceMode(rawValue: storedAppearance) ?? .dark
 
+        tinyASRLanguage = TinyASRLanguage(
+            rawValue: AppPreferences.shared.string(forKey: "tinyASRLanguage") ?? ""
+        ) ?? .french
         transcriptionLanguage = AppPreferences.shared.string(forKey: "transcriptionLanguage") ?? "multi"
         smartFormattingEnabled = AppPreferences.shared.object(forKey: "smartFormatting") as? Bool ?? false
         cloudVocabularyEnabled = AppPreferences.shared.object(forKey: "cloudVocabularyEnabled") as? Bool ?? true

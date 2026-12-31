@@ -22,7 +22,7 @@ enum TranscriptionFallbackPolicy {
         requestedEngine: SpeechEngine,
         failure: TranscriptionFailure?
     ) -> Bool {
-        requestedEngine != .apple && failure?.kind == .transient
+        requestedEngine.isCloud && failure?.kind == .transient
     }
 
     static func failureKind(forHTTPStatus statusCode: Int?) -> TranscriptionFailureKind {

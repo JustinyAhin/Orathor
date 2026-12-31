@@ -49,14 +49,14 @@ final class TranscriptionViewModel {
         let dictionarySnapshot = dictionaryService.snapshot(
             cloudHintsEnabled: settingsViewModel.cloudVocabularyEnabled)
         let context = Self.makeContext(
-            language: settingsViewModel.transcriptionLanguage,
+            language: settingsViewModel.engineLanguage,
             engine: settingsViewModel.selectedEngine,
             dictionary: dictionarySnapshot)
         let config = SpeechServiceConfig(
             engine: settingsViewModel.selectedEngine,
             deepgramAPIKey: settingsViewModel.deepgramApiKey,
             openAIAPIKey: settingsViewModel.openAIApiKey,
-            language: settingsViewModel.transcriptionLanguage,
+            language: settingsViewModel.engineLanguage,
             context: context,
             openAITranscriptionDelay: AppPreferences.shared.string(forKey: "whisperTranscriptionDelay") ?? "low"
         )
@@ -83,14 +83,14 @@ final class TranscriptionViewModel {
         let dictionary = dictionary ?? dictionaryService.snapshot(
             cloudHintsEnabled: settingsViewModel.cloudVocabularyEnabled)
         let context = Self.makeContext(
-            language: settingsViewModel.transcriptionLanguage,
+            language: settingsViewModel.engineLanguage,
             engine: settingsViewModel.selectedEngine,
             dictionary: dictionary)
         let config = SpeechServiceConfig(
             engine: settingsViewModel.selectedEngine,
             deepgramAPIKey: settingsViewModel.deepgramApiKey,
             openAIAPIKey: settingsViewModel.openAIApiKey,
-            language: settingsViewModel.transcriptionLanguage,
+            language: settingsViewModel.engineLanguage,
             context: context,
             openAITranscriptionDelay: AppPreferences.shared.string(forKey: "whisperTranscriptionDelay") ?? "low"
         )
@@ -194,6 +194,8 @@ final class TranscriptionViewModel {
         permissions.refresh()
         if settingsViewModel.selectedEngine == .apple {
             hasPermission = permissions.speechRecognition == .granted
+        } else if settingsViewModel.selectedEngine == .tinyASR {
+            hasPermission = true
         } else if settingsViewModel.selectedEngine == .deepgram {
             hasPermission = settingsViewModel.isDeepgramConfigured
         } else {
@@ -249,7 +251,7 @@ final class TranscriptionViewModel {
             return
         }
 
-        if failure.kind == .transient, recordingEngine != .apple {
+        if failure.kind == .transient, recordingEngine?.isCloud == true {
             cloudFailure = failure
             isForwardingAudioToCloud = false
             recordingOverlay.update(mode: .recordingWithFallback, sessionID: sessionID)
@@ -262,6 +264,7 @@ final class TranscriptionViewModel {
 
     private func prepareFallbackAssetsIfPossible() {
         permissions.refresh()
+        guard settingsViewModel.selectedEngine != .tinyASR else { return }
         let language = settingsViewModel.transcriptionLanguage
         guard permissions.speechRecognition == .granted,
               preparedFallbackLanguage != language,
@@ -345,12 +348,12 @@ final class TranscriptionViewModel {
         }
 
         let engine = settingsViewModel.selectedEngine
-        if engine != .apple {
+        if engine.isCloud {
             prepareFallbackAssetsIfPossible()
         }
 
         if engine == .apple {
-            if !hasPermission {
+            if permissions.speechRecognition != .granted {
                 let status = SFSpeechRecognizer.authorizationStatus()
                 if status == .authorized {
                     hasPermission = true
@@ -398,22 +401,29 @@ final class TranscriptionViewModel {
             isForwardingAudioToCloud = true
             diag.log("START recording — engine: \(engine), mode: \(recordingMode), targetApp: \(targetApp?.name ?? "nil") (\(targetApp?.bundleIdentifier ?? "nil")), shouldAutoInsert: \(shouldAutoInsert), accessibility: \(TextInsertionService.hasAccessibilityPermission)")
 
-            audioService.onAudioBuffer = { [weak self] buffer, _ in
-                guard let self else { return }
-                if self.recordingEngine == .apple || self.isForwardingAudioToCloud {
-                    self.speechService.processAudioBuffer(buffer)
+            if let tinyASR = speechService as? TinyASRService {
+                try await tinyASR.startTranscribing()
+                audioService.onAudioBuffer = { [weak tinyASR] buffer, _ in
+                    tinyASR?.processAudioBuffer(buffer)
                 }
-            }
+            } else {
+                audioService.onAudioBuffer = { [weak self] buffer, _ in
+                    guard let self else { return }
+                    if self.recordingEngine == .apple || self.isForwardingAudioToCloud {
+                        self.speechService.processAudioBuffer(buffer)
+                    }
+                }
 
-            // Connect on key-down so the WS handshake overlaps audio engine
-            // spin-up; audio arriving mid-handshake queues inside the service.
-            Task { [weak self] in
-                guard let self else { return }
-                do {
-                    try await self.speechService.startTranscribing()
-                } catch {
-                    let failure = Self.failure(forStartError: error)
-                    await self.handleTranscriptionFailure(failure)
+                // Connect on key-down so the WS handshake overlaps audio engine
+                // spin-up; audio arriving mid-handshake queues inside the service.
+                Task { [weak self] in
+                    guard let self else { return }
+                    do {
+                        try await self.speechService.startTranscribing()
+                    } catch {
+                        let failure = Self.failure(forStartError: error)
+                        await self.handleTranscriptionFailure(failure)
+                    }
                 }
             }
 
@@ -653,6 +663,8 @@ final class TranscriptionViewModel {
         switch engine {
         case .apple:
             AppleSpeechService(language: language)
+        case .tinyASR:
+            TinyASRService(language: TinyASRLanguage(rawValue: language) ?? .french)
         case .deepgram:
             DeepgramService(apiKey: deepgramAPIKey, language: language, context: context)
         case .openAIWhisper:
@@ -668,7 +680,7 @@ final class TranscriptionViewModel {
     ) -> TranscriptionContext {
         let keywords: [String]
         switch engine {
-        case .apple:
+        case .apple, .tinyASR:
             keywords = []
         case .deepgram:
             keywords = dictionary.cloudKeywords

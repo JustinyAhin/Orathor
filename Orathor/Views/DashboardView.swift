@@ -183,6 +183,7 @@ struct DashboardView: View {
         let colors: [SpeechEngine: Color] = [
             .deepgram: .indicatorBlue,
             .apple: .indicatorGreen,
+            .tinyASR: .indicatorYellow,
             .openAIWhisper: .indicatorOrange
         ]
         var counts: [SpeechEngine: Int] = [:]

@@ -227,7 +227,14 @@ struct MenuBarView: View {
             }
             .buttonStyle(GhostButtonStyle())
             Spacer()
-            if viewModel.settingsViewModel.selectedEngine == .deepgram || viewModel.settingsViewModel.selectedEngine == .openAIWhisper {
+            if viewModel.settingsViewModel.selectedEngine == .tinyASR {
+                Menu(viewModel.settingsViewModel.tinyASRLanguage.label) {
+                    ForEach(TinyASRLanguage.allCases, id: \.self) { language in
+                        Button(language.label) { viewModel.settingsViewModel.tinyASRLanguage = language }
+                    }
+                }
+                .fixedSize()
+            } else if viewModel.settingsViewModel.selectedEngine.isCloud {
                 languagePicker
             }
             Spacer()

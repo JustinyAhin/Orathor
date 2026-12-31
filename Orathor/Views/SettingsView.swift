@@ -94,11 +94,22 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 engineRow(.apple)
                 SubtleDivider()
+                engineRow(.tinyASR)
+                if viewModel.selectedEngine == .tinyASR {
+                    Picker("Language", selection: $viewModel.tinyASRLanguage) {
+                        ForEach(TinyASRLanguage.allCases, id: \.self) { language in
+                            Text(language.label).tag(language)
+                        }
+                    }
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.bottom, Spacing.md)
+                }
+                SubtleDivider()
                 engineRow(.deepgram)
                 SubtleDivider()
                 engineRow(.openAIWhisper)
 
-                if viewModel.selectedEngine == .deepgram || viewModel.selectedEngine == .openAIWhisper {
+                if viewModel.selectedEngine.isCloud {
                     SubtleDivider()
 
                     VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -175,7 +186,7 @@ struct SettingsView: View {
                 SubtleDivider()
                 PermissionRow(
                     title: "Speech recognition",
-                    caption: "Turns your speech into text on-device",
+                    caption: "Used by Apple Speech and cloud fallback. TinyASR works without it.",
                     symbol: "waveform",
                     status: permissions.speechRecognition,
                     grant: { Task { await permissions.requestSpeechRecognition() } },
@@ -277,7 +288,7 @@ struct SettingsView: View {
 
     private var selectedCloudEngineIsConfigured: Bool {
         switch viewModel.selectedEngine {
-        case .apple:
+        case .apple, .tinyASR:
             true
         case .deepgram:
             viewModel.isDeepgramConfigured
@@ -290,6 +301,8 @@ struct SettingsView: View {
         switch engine {
         case .apple:
             "On-device, private"
+        case .tinyASR:
+            "On-device, six languages"
         case .deepgram:
             "Cloud, higher accuracy"
         case .openAIWhisper:

@@ -276,6 +276,7 @@ struct EngineSlice: Identifiable {
     var shortName: String {
         switch engine {
         case .apple: "Apple"
+        case .tinyASR: "TinyASR"
         case .deepgram: "Deepgram"
         case .openAIWhisper: "OpenAI"
         }

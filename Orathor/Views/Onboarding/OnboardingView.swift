@@ -96,7 +96,7 @@ struct OnboardingView: View {
                 SubtleDivider()
                 PermissionRow(
                     title: "Speech recognition",
-                    caption: "Turns your speech into text on-device",
+                    caption: "Used by Apple Speech and cloud fallback. TinyASR works without it.",
                     symbol: "waveform",
                     status: viewModel.permissions.speechRecognition,
                     grant: { Task { await viewModel.permissions.requestSpeechRecognition() } },

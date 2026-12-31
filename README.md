@@ -10,7 +10,7 @@ Tools like Wispr Flow cost around $12 a month, or $144 a year, for cloud dictati
 
 Orathor is open source, and a build from this repo is always fully unlocked. There's no feature gate hidden in the code.
 
-- **Build it yourself (free):** clone, open in Xcode, run. You get full local dictation with Apple SpeechAnalyzer at no cost, plus every cloud engine if you bring your own API key.
+- **Build it yourself (free):** clone, open in Xcode, run. You get full local dictation with Apple SpeechAnalyzer or TinyASR at no cost, plus every cloud engine if you bring your own API key.
 - **Buy the binary (one-time license):** a signed, notarized download that updates itself through Sparkle, plus priority support. It's for people who'd rather not build from source. Cloud engines still use your own API keys.
 
 Same app either way. You're paying for the convenience of a prebuilt binary that keeps itself up to date, not to unlock anything.
@@ -46,10 +46,13 @@ You can also start and stop from the menu bar popover and copy the transcription
 | Engine | Type | Setup |
 |---|---|---|
 | **Apple Speech** (default) | Local, on-device (SpeechAnalyzer) | None, works out of the box |
+| **TinyASR** | Local, streaming | Select French, English, German, Italian, Portuguese or Spanish. All six work offline. |
 | **Deepgram Nova** | Cloud, higher accuracy | Requires an API key (stored in Keychain) |
 | **OpenAI Live Transcribe** | Cloud, realtime streaming | Requires an API key (stored in Keychain) |
 
 Switch engines from the pill in the menu bar popover header, or in Settings.
+
+TinyASR starts in French. Change languages in Settings or the menu bar before recording. TinyASR needs microphone access and works without Apple Speech Recognition permission. See the [native library build instructions](Vendor/TinyASR/README.md).
 
 ## Smart formatting
 
