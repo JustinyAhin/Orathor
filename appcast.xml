@@ -3,13 +3,13 @@
     <channel>
         <title>Orathor</title>
         <item>
-            <title>0.0.18</title>
-            <pubDate>Wed, 18 Nov 2026 06:54:26 +0100</pubDate>
-            <sparkle:version>18</sparkle:version>
-            <sparkle:shortVersionString>0.0.18</sparkle:shortVersionString>
+            <title>0.0.19</title>
+            <pubDate>Thu, 31 Dec 2026 04:42:56 +0300</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>0.0.19</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/JustinyAhin/Orathor/releases/download/v0.0.18/Orathor-0.0.18-18.zip" length="2850909" type="application/octet-stream" sparkle:edSignature="XZxv7Ikb/Wga2LZ18Pt16QW2InGxPEPFP0r4ekVbDEpJaHrVbg0Gdvl63eEi5sk8kk9NIXaH/yg/0kQtF+QtCQ=="/>
+            <enclosure url="https://github.com/JustinyAhin/Orathor/releases/download/v0.0.19/Orathor-0.0.19-19.zip" length="70145609" type="application/octet-stream" sparkle:edSignature="cXRJcc1gOzp4XRroIJRs+lrXMNxdUG7sgtLvSrvSkX8Az+MECVWgNALCXUIntCwHsQNdvivbVlFDVvivnp3JDA=="/>
         </item>
     </channel>
 </rss>
